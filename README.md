@@ -31,17 +31,17 @@ last sync (Refract's change feed). The other lists are read whole at every sync.
 
 In Silo, as an administrator:
 
-1. **Admin → Plugins → Repositories**, add
+1. **Admin → Plugins → Catalog → Add repository**, paste
    `https://refracters.github.io/refract-silo/manifest.json`.
-2. **Admin → Plugins**, install **Refract**.
+2. **Refract** now shows in the catalog: install it.
 
 Or download the binary for your server (`plugin-linux-amd64`, `plugin-linux-arm64` or
 `plugin-darwin-arm64`) from the [releases](https://github.com/refracters/refract-silo/releases)
-and upload it under **Admin → Plugins → Upload**. `checksums.txt` lists each binary's SHA-256.
+and upload it under **Admin → Plugins → Catalog**. `checksums.txt` lists each binary's SHA-256.
 
 ## Connect
 
-In a profile's watch-provider settings, pick one of the two ways in:
+In **Settings → Watch Providers**, pick one of the two ways in:
 
 - **Refract**: Silo shows a code. Open the address it gives (`https://getrefract.app/device`),
   sign in to Refract and approve. The connection renews itself.
