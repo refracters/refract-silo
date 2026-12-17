@@ -146,21 +146,23 @@ func (d *deviceService) Poll(ctx context.Context, req *pluginv1.WatchSyncDeviceA
 	return response, nil
 }
 
-// authServerFault maps a failure of the device or token endpoints.
+// authServerFault maps a failure of the device or token endpoints. A wrong
+// address or client is INVALID_REQUEST: Silo shows that message to the
+// administrator, where it shows a PERMANENT fault only as a server error.
 func authServerFault(err error, action string) *pluginv1.WatchSyncFault {
 	var oauthErr *refract.OAuthError
 	if errors.As(err, &oauthErr) {
 		switch {
 		case oauthErr.Status == http.StatusTooManyRequests:
 			return faultWithRetry(codeRateLimited, "Refract asked to wait before trying to "+action+" again.", oauthErr.RetryAfter)
-		case oauthErr.Status >= 500:
+		case oauthErr.Status >= 500 || oauthErr.Code == "temporarily_unavailable":
 			return faultWithRetry(codeTemporary, "Refract could not "+action+" right now.", oauthErr.RetryAfter)
 		case oauthErr.Code == "invalid_client" || oauthErr.Code == "unauthorized_client":
-			return fault(codePermanent, "Refract does not recognise this plugin's client ("+oauthErr.Code+"). Check the client ID in the plugin settings, or update the plugin.")
+			return fault(codeInvalidReq, "Refract does not recognise this plugin's client ("+oauthErr.Code+"). Check the client ID in the plugin settings, or update the plugin.")
 		case oauthErr.Status == http.StatusNotFound:
-			return fault(codePermanent, "This Refract address does not offer device sign-in (404). Check the Refract address in the plugin settings.")
+			return fault(codeInvalidReq, "This Refract address does not offer device sign-in (404). Check the Refract address in the plugin settings.")
 		case oauthErr.Code == "invalid_scope":
-			return fault(codePermanent, "Refract refused the permissions this plugin asks for (invalid_scope). Update the plugin.")
+			return fault(codeInvalidReq, "Refract refused the permissions this plugin asks for (invalid_scope). Update the plugin.")
 		}
 		return fault(codePermanent, "Refract could not "+action+": "+oauthErr.Error()+".")
 	}
@@ -257,7 +259,7 @@ func accountFault(err error, apiKey bool) *pluginv1.WatchSyncFault {
 		case apiErr.Status >= 500:
 			return faultWithRetry(codeTemporary, msgUnavailable, apiErr.RetryAfter)
 		case apiErr.Status == http.StatusNotFound:
-			return fault(codePermanent, "This address does not serve Refract's API (404). Check the Refract address in the plugin settings.")
+			return fault(codeInvalidReq, "This address does not serve Refract's API (404). Check the Refract address in the plugin settings.")
 		}
 		return fault(codePermanent, apiErr.Error()+".")
 	}

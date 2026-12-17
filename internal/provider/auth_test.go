@@ -77,20 +77,22 @@ func TestDeviceStartAsksRefractForACode(t *testing.T) {
 func TestDeviceStartReportsAnAuthorizationServerWithoutDeviceFlow(t *testing.T) {
 	h := newHarness(t)
 	resp := h.startDevice(t) // no route: 404
-	if resp.GetFault().GetCode() != codePermanent || !strings.Contains(resp.GetFault().GetSafeMessage(), "404") {
+	if resp.GetFault().GetCode() != codeInvalidReq || !strings.Contains(resp.GetFault().GetSafeMessage(), "404") {
 		t.Fatalf("fault %v", resp.GetFault())
 	}
 	h.fake.on(http.MethodPost, "/api/auth/device/code", oauthError(http.StatusBadRequest, "invalid_client"))
 	resp = h.startDevice(t)
-	if resp.GetFault().GetCode() != codePermanent || !strings.Contains(resp.GetFault().GetSafeMessage(), "invalid_client") {
+	if resp.GetFault().GetCode() != codeInvalidReq || !strings.Contains(resp.GetFault().GetSafeMessage(), "invalid_client") {
 		t.Fatalf("fault %v", resp.GetFault())
 	}
 	if strings.Contains(resp.GetFault().GetSafeMessage(), "secret detail") {
 		t.Fatal("the fault repeats the response body")
 	}
-	h.fake.on(http.MethodPost, "/api/auth/device/code", oauthError(http.StatusServiceUnavailable, "temporarily_unavailable"))
-	if resp = h.startDevice(t); resp.GetFault().GetCode() != codeTemporary {
-		t.Fatalf("fault %v", resp.GetFault())
+	for _, status := range []int{http.StatusServiceUnavailable, http.StatusBadRequest} {
+		h.fake.on(http.MethodPost, "/api/auth/device/code", oauthError(status, "temporarily_unavailable"))
+		if resp = h.startDevice(t); resp.GetFault().GetCode() != codeTemporary {
+			t.Fatalf("%d temporarily_unavailable: fault %v", status, resp.GetFault())
+		}
 	}
 }
 
