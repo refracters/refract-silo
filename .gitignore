@@ -1,0 +1,7 @@
+# Build output
+/dist/
+/refract-silo
+/plugin-*
+
+# Local-only files (Silo admin credentials, scratch data)
+/.local/
