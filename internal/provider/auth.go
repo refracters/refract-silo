@@ -177,7 +177,7 @@ func (s *Server) ExchangeAPIKey(ctx context.Context, req *pluginv1.WatchSyncExch
 	key := strings.TrimSpace(req.GetApiKey())
 	if !strings.HasPrefix(key, apiKeyPrefix) || len(key) <= len(apiKeyPrefix) || strings.ContainsAny(key, " \t\r\n") {
 		return &pluginv1.WatchSyncCredentialResponse{
-			Fault: fault(codeInvalidReq, "A Refract personal key starts with rfk_. Create one in the Refract app: Integrations, Access and connected apps."),
+			Fault: fault(codeInvalidReq, "A Refract personal key starts with rfk_. Create one in the Refract app: Settings, Connections, Personal keys."),
 		}, nil
 	}
 	member, err := s.me(ctx, cfg, key)

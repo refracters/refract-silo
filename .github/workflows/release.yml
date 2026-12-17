@@ -1,0 +1,72 @@
+# Publishes a release when a tag vX.Y.Z is pushed: the three binaries,
+# checksums.txt and the repository index (manifest.json) as release assets,
+# and the same index on GitHub Pages, the repository URL administrators add
+# in Silo: https://refracters.github.io/refract-silo/manifest.json
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Check the manifest version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          manifest_version="$(jq -r .version manifest.json)"
+          if [ "$version" != "$manifest_version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest.json version $manifest_version" >&2
+            exit 1
+          fi
+      - name: Build binaries, checksums and repository index
+        run: make repository VERSION="${GITHUB_REF_NAME#v}"
+      - name: Check the served manifest
+        run: ./dist/plugin-linux-amd64 manifest | jq -e --arg v "${GITHUB_REF_NAME#v}" '.version == $v'
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)." \
+            dist/plugin-linux-amd64 dist/plugin-linux-arm64 dist/plugin-darwin-arm64 \
+            dist/checksums.txt dist/manifest.json
+      - name: Prepare the Pages site
+        run: |
+          mkdir -p site
+          cp dist/manifest.json site/manifest.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
