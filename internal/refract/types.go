@@ -54,8 +54,18 @@ func (f *CalendarFact) Instant() (time.Time, bool) {
 	if local == "" {
 		return time.Time{}, false
 	}
+	location := time.UTC
+	if f.TZ != nil && *f.TZ != "" {
+		if loaded, err := time.LoadLocation(*f.TZ); err == nil {
+			location = loaded
+		}
+	}
 	if len(local) > len("2006-01-02") {
 		if parsed, err := time.Parse(time.RFC3339Nano, local); err == nil {
+			return parsed.UTC(), true
+		}
+		// Refract writes the offset; a bare local time is read in its zone.
+		if parsed, err := time.ParseInLocation("2006-01-02T15:04:05.999999999", local, location); err == nil {
 			return parsed.UTC(), true
 		}
 		return time.Time{}, false
@@ -63,12 +73,6 @@ func (f *CalendarFact) Instant() (time.Time, bool) {
 	day, err := time.Parse("2006-01-02", local)
 	if err != nil {
 		return time.Time{}, false
-	}
-	location := time.UTC
-	if f.TZ != nil && *f.TZ != "" {
-		if loaded, err := time.LoadLocation(*f.TZ); err == nil {
-			location = loaded
-		}
 	}
 	return time.Date(day.Year(), day.Month(), day.Day(), 12, 0, 0, 0, location).UTC(), true
 }

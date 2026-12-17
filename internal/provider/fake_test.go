@@ -163,9 +163,10 @@ func (c *fakeClock) sleeps() []time.Duration {
 }
 
 type harness struct {
-	fake   *fakeRefract
-	clock  *fakeClock
-	server *Server
+	fake     *fakeRefract
+	clock    *fakeClock
+	server   *Server
+	warnings []string
 }
 
 func newHarness(t *testing.T) *harness {
