@@ -13,10 +13,10 @@ public API (`https://getrefract.app/v1`).
 | | Silo → Refract | Refract → Silo |
 |---|---|---|
 | Watched movies and episodes | Each play is logged; a new play of a title already watched is a rewatch (setting below) | Watched episodes and movies, with play counts and the latest watch date |
-| Unwatched | Removes the episode, or every play of the movie | — (Silo does not take removals from a provider) |
+| Unwatched | — (Silo keeps watch history when a title is marked unwatched and sends providers no removal) | — (Silo does not take removals from a provider) |
 | Live playback | Playing, pausing and stopping update Refract's resume point; a finished play is logged and its resume point cleared | Resume points (Plex, Jellyfin, Emby and API clients alike) |
-| Favorites | Movies and shows | Movies and shows |
-| Watchlist | Add and remove | The whole watchlist |
+| Favorites | Movies and shows; removals too when removal sync is on for the connection | Movies and shows |
+| Watchlist | Movies and shows; removals too when removal sync is on for the connection | The whole watchlist |
 | Ratings (1 to 10) | Movies, shows and episodes | Movies and shows (Silo keeps no episode ratings) |
 | Dropped shows | Drop and undrop | Dropped shows |
 
@@ -77,10 +77,13 @@ What Refract does with your data is in [Refract's privacy policy](https://getref
 ## Good to know
 
 - Refract keeps no resume point past 90 % of a title: the credits are not something to resume.
-- Refract limits favorites per kind of title; past the limit, Silo's favorite is not added and
-  the sync says why.
+- Refract limits favorites per kind of title; past the limit, Silo's favorite is not added.
+- A title already in the Refract library (in progress, completed, dropped) stays off the
+  watchlist, as in the Refract app.
 - Refract keeps a title on the watchlist while it carries a rating, a review or a play; such a
-  removal is refused and the sync says why.
+  removal is refused.
+- Silo reports every refused item as "not found by provider" in the sync history, whatever
+  the reason; the reasons above are the ones Refract gives.
 - Season and whole-show rewatches logged on Refract name no episode, so Silo does not import
   them as plays.
 - Undropping a show puts it back in progress when an episode is watched, on the watchlist
