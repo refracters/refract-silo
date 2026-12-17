@@ -14,8 +14,8 @@ import (
 )
 
 var member = map[string]any{
-	"id": "member-1", "username": "florent", "display_name": "Florent", "avatar_url": nil,
-	"profile_url": "https://getrefract.app/u/florent", "locale": "en", "timezone": "Europe/Paris",
+	"id": "member-1", "username": "sam", "display_name": "Sam", "avatar_url": nil,
+	"profile_url": "https://getrefract.app/u/sam", "locale": "en", "timezone": "Europe/Paris",
 }
 
 func (h *harness) startDevice(t *testing.T) *pluginv1.WatchSyncDeviceAuthorizationServiceStartResponse {
@@ -155,7 +155,7 @@ func TestDevicePollAuthorizedReturnsCredentialsAndAccount(t *testing.T) {
 		!creds.GetExpiresAt().AsTime().Equal(h.clock.Now().Add(time.Hour)) || len(creds.GetScopes()) != 2 {
 		t.Fatalf("credentials %v", creds)
 	}
-	if resp.GetAccount().GetExternalSubject() != "member-1" || resp.GetAccount().GetUsername() != "florent" {
+	if resp.GetAccount().GetExternalSubject() != "member-1" || resp.GetAccount().GetUsername() != "sam" {
 		t.Fatalf("account %v", resp.GetAccount())
 	}
 	if me := h.fake.calls(http.MethodGet, "/v1/me"); len(me) != 1 || me[0].Token != "access-new" {
@@ -250,7 +250,7 @@ func TestGetAccountNeverRefreshes(t *testing.T) {
 		}
 		return resp
 	}
-	if resp := get(); resp.GetAccount().GetDisplayName() != "Florent" || resp.GetAccount().GetProfileUrl() != "https://getrefract.app/u/florent" {
+	if resp := get(); resp.GetAccount().GetDisplayName() != "Sam" || resp.GetAccount().GetProfileUrl() != "https://getrefract.app/u/sam" {
 		t.Fatalf("account %v", resp)
 	}
 	h.fake.on(http.MethodGet, "/v1/me", problemHandler(http.StatusUnauthorized, "INVALID_TOKEN", ""))
