@@ -3,6 +3,12 @@
 All notable changes to this plugin are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 — 2026-12-28
+
+- Security fixes only; nothing changes in how the plugin works. Built with Go 1.26.12 instead
+  of 1.26.0 (TLS, certificates, HTTP) and with golang.org/x/net 0.65.0 instead of 0.58.0
+  (HTTP/2, domain names).
+
 ## 0.1.0 — 2026-12-17
 
 First version.
