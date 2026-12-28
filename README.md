@@ -97,7 +97,7 @@ Go (version in `go.mod`).
 make test       # unit tests against a fake Refract API
 make build      # ./refract-silo for this machine
 make manifest   # print the manifest the plugin serves
-make repository VERSION=0.1.0   # dist/: binaries, checksums.txt, manifest.json (repository index)
+make repository VERSION=0.1.1   # dist/: binaries, checksums.txt, manifest.json (repository index)
 ```
 
 A release is a pushed tag `vX.Y.Z` matching `manifest.json`'s version:
